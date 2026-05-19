@@ -1,0 +1,21 @@
+---
+interface Props {
+  hub: string;
+}
+const { hub } = Astro.props;
+
+const hubTitles: Record<string, string> = {
+  'what-is-asi': 'What Is ASI?',
+  'asi-vs-agi-vs-ani': 'ASI vs AGI vs ANI',
+  'asi-safety-alignment': 'ASI Safety & Alignment',
+  'asi-timeline': 'When Will ASI Arrive?',
+  'companies-building-asi': 'Who Is Building ASI?',
+};
+
+const title = hubTitles[hub] || hub;
+---
+
+<div style="display: inline-flex; align-items: center; gap: 0.4rem; font-size: 0.82rem; color: #666; margin-bottom: 1rem;">
+  <span>Part of:</span>
+  <a href={`/guide/${hub}/`} style="color: #4a4aff; font-weight: 500;">{title}</a>
+</div>

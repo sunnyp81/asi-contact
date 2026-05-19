@@ -1,0 +1,100 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import CompanyCard from '../../components/CompanyCard.astro';
+import SearchBar from '../../components/SearchBar.astro';
+import Breadcrumb from '../../components/Breadcrumb.astro';
+import companiesData from '../../data/companies.json';
+import categoriesData from '../../data/categories.json';
+
+const companies = companiesData as any[];
+const categories = categoriesData as any[];
+
+const schema = {
+  '@context': 'https://schema.org',
+  '@type': 'CollectionPage',
+  name: 'ASI Companies Directory',
+  description: `A comprehensive directory of ${companies.length} companies working on Artificial Superintelligence research, safety, hardware, and applications.`,
+  url: 'https://asi.contact/companies/',
+};
+---
+
+<Layout
+  title={`ASI Companies Directory — ${companies.length} Organizations Tracked | ASI.contact`}
+  description={`Browse ${companies.length} companies working on Artificial Superintelligence. From frontier AI labs to alignment research organizations, hardware makers, and infrastructure providers.`}
+  schema={schema}
+>
+  <div class="container" style="padding-top: 3rem; padding-bottom: 5rem;">
+    <Breadcrumb items={[{ label: 'Companies', href: '/companies/' }]} />
+
+    <div style="margin-bottom: 2.5rem;">
+      <h1 style="font-size: 2.25rem; font-weight: 800; color: #fff; margin-bottom: 0.75rem; letter-spacing: -0.02em;">
+        ASI Companies Directory
+      </h1>
+      <p style="font-size: 1.05rem; color: #888; max-width: 600px; margin-bottom: 2rem;">
+        {companies.length} organizations tracked — frontier labs, safety research institutes, hardware makers, infrastructure providers, and AI application companies.
+      </p>
+      <SearchBar placeholder="Search by name, focus, or location…" targetSelector="[data-company-card]" />
+    </div>
+
+    <!-- Category filters -->
+    <div style="display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 2rem;" id="category-filters">
+      <button
+        class="cat-filter active"
+        data-category="all"
+        style="padding: 0.4rem 0.9rem; font-size: 0.8rem; font-weight: 600; border-radius: 4px; border: 1px solid #2a2a2a; background: #1a1a1a; color: #e8e8e8; cursor: pointer;"
+      >
+        All
+      </button>
+      {categories.map(cat => (
+        <button
+          class="cat-filter"
+          data-category={cat.slug}
+          style="padding: 0.4rem 0.9rem; font-size: 0.8rem; font-weight: 500; border-radius: 4px; border: 1px solid #1a1a1a; background: transparent; color: #666; cursor: pointer;"
+        >
+          {cat.name.split(' ')[0]}
+        </button>
+      ))}
+    </div>
+
+    <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 1rem;" id="companies-grid">
+      {companies.map(company => (
+        <div data-company-card data-categories={company.categories.join(',')}>
+          <CompanyCard company={company} />
+        </div>
+      ))}
+    </div>
+
+    <p style="margin-top: 2rem; font-size: 0.85rem; color: #444;" id="results-count">
+      Showing {companies.length} companies
+    </p>
+  </div>
+</Layout>
+
+<script>
+  const filters = document.querySelectorAll<HTMLButtonElement>('.cat-filter');
+  const cards = document.querySelectorAll<HTMLElement>('[data-company-card]');
+  const resultsCount = document.getElementById('results-count');
+
+  filters.forEach(btn => {
+    btn.addEventListener('click', () => {
+      const cat = btn.dataset.category;
+      filters.forEach(b => {
+        b.style.background = 'transparent';
+        b.style.color = '#666';
+        b.style.borderColor = '#1a1a1a';
+      });
+      btn.style.background = '#1a1a1a';
+      btn.style.color = '#e8e8e8';
+      btn.style.borderColor = '#2a2a2a';
+
+      let visible = 0;
+      cards.forEach(card => {
+        const cats = card.dataset.categories?.split(',') || [];
+        const show = cat === 'all' || cats.includes(cat!);
+        card.style.display = show ? '' : 'none';
+        if (show) visible++;
+      });
+      if (resultsCount) resultsCount.textContent = `Showing ${visible} companies`;
+    });
+  });
+</script>

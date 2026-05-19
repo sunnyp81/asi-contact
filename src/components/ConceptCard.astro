@@ -1,0 +1,32 @@
+---
+interface Concept {
+  slug: string;
+  term: string;
+  definition: string;
+  category: string;
+  difficulty: string;
+}
+interface Props {
+  concept: Concept;
+}
+const { concept } = Astro.props;
+
+const difficultyColors: Record<string, string> = {
+  beginner: '#4ade80',
+  intermediate: '#fbbf24',
+  advanced: '#f87171',
+};
+const dc = difficultyColors[concept.difficulty] || '#888';
+---
+
+<a
+  href={`/concepts/${concept.slug}/`}
+  style="display: block; background: #111; border: 1px solid #1e1e1e; border-radius: 8px; padding: 1.25rem; text-decoration: none; transition: border-color 0.15s;"
+>
+  <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.5rem;">
+    <h3 style="font-size: 1rem; font-weight: 700; color: #fff; margin: 0;">{concept.term}</h3>
+    <span style={`font-size: 0.65rem; font-weight: 600; color: ${dc}; background: #1a1a1a; padding: 0.15rem 0.45rem; border-radius: 3px; white-space: nowrap;`}>{concept.difficulty}</span>
+  </div>
+  <p style="font-size: 0.875rem; color: #999; margin: 0; line-height: 1.5;">{concept.definition.slice(0, 140)}{concept.definition.length > 140 ? '…' : ''}</p>
+  <p style="font-size: 0.75rem; color: #666; margin: 0.6rem 0 0;">{concept.category}</p>
+</a>

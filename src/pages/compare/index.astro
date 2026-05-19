@@ -1,0 +1,66 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import Breadcrumb from '../../components/Breadcrumb.astro';
+import conceptsData from '../../data/concepts.json';
+
+const concepts = conceptsData as any[];
+
+// Generate comparison pairs from related_concepts
+const pairsSet = new Set<string>();
+const pairs: { a: any; b: any; slug: string }[] = [];
+
+concepts.forEach(concept => {
+  (concept.related_concepts || []).forEach((relSlug: string) => {
+    const related = concepts.find(c => c.slug === relSlug);
+    if (!related) return;
+    const [slugA, slugB] = [concept.slug, relSlug].sort();
+    const key = `${slugA}-vs-${slugB}`;
+    if (!pairsSet.has(key)) {
+      pairsSet.add(key);
+      const [ca, cb] = slugA === concept.slug ? [concept, related] : [related, concept];
+      pairs.push({ a: ca, b: cb, slug: key });
+    }
+  });
+});
+
+const schema = {
+  '@context': 'https://schema.org',
+  '@type': 'CollectionPage',
+  name: 'ASI Concept Comparisons',
+  description: `Compare ${pairs.length} pairs of Artificial Superintelligence concepts side by side.`,
+  url: 'https://asi.contact/compare/',
+};
+---
+
+<Layout
+  title={`ASI Concept Comparisons — ${pairs.length} Side-by-Side Analysis | ASI.contact`}
+  description={`Compare key ASI concepts side by side. ${pairs.length} comparisons covering alignment, safety, architecture, and more.`}
+  schema={schema}
+>
+  <div class="container" style="padding-top: 3rem; padding-bottom: 5rem;">
+    <Breadcrumb items={[{ label: 'Compare', href: '/compare/' }]} />
+
+    <h1 style="font-size: 2.25rem; font-weight: 800; color: #fff; margin-bottom: 0.75rem; letter-spacing: -0.02em;">
+      ASI Concept Comparisons
+    </h1>
+    <p style="font-size: 1.05rem; color: #888; max-width: 600px; margin-bottom: 3rem;">
+      {pairs.length} side-by-side comparisons of key concepts in the ASI landscape. Understand the differences and relationships between foundational ideas.
+    </p>
+
+    <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 1rem;">
+      {pairs.map(pair => (
+        <a
+          href={`/compare/${pair.slug}/`}
+          style="display: block; background: #111; border: 1px solid #1e1e1e; border-radius: 8px; padding: 1.25rem; text-decoration: none; transition: border-color 0.15s;"
+        >
+          <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.5rem;">
+            <span style="font-size: 0.9rem; font-weight: 700; color: #fff;">{pair.a.term}</span>
+            <span style="color: #444;">vs</span>
+            <span style="font-size: 0.9rem; font-weight: 700; color: #fff;">{pair.b.term}</span>
+          </div>
+          <p style="font-size: 0.8rem; color: #555; margin: 0;">{pair.a.category} · {pair.b.category}</p>
+        </a>
+      ))}
+    </div>
+  </div>
+</Layout>

@@ -1,0 +1,50 @@
+[
+  {
+    "slug": "safety",
+    "name": "AI Safety & Alignment",
+    "description": "Research and organisations focused on ensuring ASI remains beneficial, controllable, and aligned with human values. This includes technical alignment research, interpretability, and robustness work.",
+    "icon": "shield"
+  },
+  {
+    "slug": "research",
+    "name": "AI Research",
+    "description": "Academic and industrial research labs advancing the scientific understanding of artificial intelligence, machine learning, and the path toward general and superintelligent systems.",
+    "icon": "flask"
+  },
+  {
+    "slug": "hardware",
+    "name": "AI Hardware",
+    "description": "Companies designing and manufacturing the specialized chips, accelerators, and compute infrastructure that power large-scale AI training and inference workloads.",
+    "icon": "chip"
+  },
+  {
+    "slug": "infrastructure",
+    "name": "AI Infrastructure",
+    "description": "Platforms and tools enabling AI development at scale — from cloud compute and model serving to MLOps, data pipelines, and experiment tracking.",
+    "icon": "server"
+  },
+  {
+    "slug": "governance",
+    "name": "AI Governance",
+    "description": "Policy institutes, non-profits, and advocacy organisations working on the regulatory, legal, and ethical frameworks needed to govern increasingly powerful AI systems.",
+    "icon": "balance"
+  },
+  {
+    "slug": "applications",
+    "name": "AI Applications",
+    "description": "Companies building consumer and enterprise products powered by frontier AI models — spanning creative tools, assistants, search, code generation, and domain-specific applications.",
+    "icon": "apps"
+  },
+  {
+    "slug": "theory",
+    "name": "AI Theory",
+    "description": "Foundational theoretical work on intelligence, cognition, decision theory, consciousness, and the mathematics underlying AI systems and their long-term trajectories.",
+    "icon": "atom"
+  },
+  {
+    "slug": "benchmarks",
+    "name": "Evaluation & Benchmarks",
+    "description": "Tools, datasets, and methodologies for measuring AI capability, safety, and alignment — including standardised tests that track progress toward AGI and ASI.",
+    "icon": "chart"
+  }
+]

@@ -1,0 +1,38 @@
+---
+interface Props {
+  category: string;
+}
+const { category } = Astro.props;
+
+const colors: Record<string, string> = {
+  safety: '#1a3a1a',
+  research: '#1a1a3a',
+  hardware: '#3a2a1a',
+  infrastructure: '#2a2a1a',
+  governance: '#3a1a2a',
+  applications: '#1a3a3a',
+  theory: '#2a1a3a',
+  benchmarks: '#3a1a1a',
+};
+
+const textColors: Record<string, string> = {
+  safety: '#4ade80',
+  research: '#60a5fa',
+  hardware: '#fb923c',
+  infrastructure: '#facc15',
+  governance: '#f472b6',
+  applications: '#22d3ee',
+  theory: '#a78bfa',
+  benchmarks: '#f87171',
+};
+
+const bg = colors[category] || '#1a1a1a';
+const text = textColors[category] || '#888';
+---
+
+<a
+  href={`/categories/${category}/`}
+  style={`display: inline-block; background: ${bg}; color: ${text}; font-size: 0.7rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; padding: 0.2rem 0.6rem; border-radius: 3px; text-decoration: none;`}
+>
+  {category}
+</a>

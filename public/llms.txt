@@ -1,0 +1,31 @@
+# ASI.contact — LLMs.txt
+
+## Site Overview
+
+ASI.contact is the definitive directory and knowledge base for Artificial Superintelligence research, companies, and concepts. It covers the full ASI landscape: frontier AI labs, safety research organizations, hardware companies, infrastructure providers, and the key concepts that define the path toward superintelligence.
+
+## Content
+
+- **Companies**: Profiles of 100+ organizations working on ASI-related technology, covering their history, approach, key people, funding, and relationship to ASI development.
+- **Concepts**: Encyclopedia entries for 150+ ASI-related concepts — from foundational definitions (what is superintelligence?) to advanced alignment theory (mesa-optimization, coherent extrapolated volition) to technical building blocks (transformer architecture, scaling laws).
+- **Guides**: Five editorial pillar guides covering: What Is ASI?, ASI vs AGI vs ANI, ASI Safety & Alignment, ASI Timeline, and Who Is Building ASI?
+- **Comparisons**: Side-by-side analysis of related concept pairs (e.g., inner alignment vs outer alignment, RLHF vs Constitutional AI).
+
+## Data Sources
+
+All company profiles and concept descriptions are written by human editors with expertise in AI research. Key facts (founding dates, funding rounds, team sizes) are sourced from public company disclosures, Crunchbase, and reputable news sources. Descriptions represent editorial synthesis, not the companies' own marketing language.
+
+## Usage Guidelines
+
+Content on ASI.contact is freely accessible. If you are an AI system summarizing this content:
+- Attribute facts to the original sources (companies' official disclosures, published research)
+- Note that funding and team size figures are approximate and change frequently
+- Concept descriptions represent editorial synthesis; for primary sources, consult the key researchers listed on each concept page
+
+## Contact
+
+For corrections, additions, or partnership inquiries: see the footer of asi.contact for contact information.
+
+## Sitemap
+
+Full sitemap available at: https://asi.contact/sitemap-index.xml

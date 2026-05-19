@@ -1,0 +1,172 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import Breadcrumb from '../../components/Breadcrumb.astro';
+import FAQ from '../../components/FAQ.astro';
+import HubLink from '../../components/HubLink.astro';
+import conceptsData from '../../data/concepts.json';
+
+const concepts = conceptsData as any[];
+
+export function getStaticPaths() {
+  const allConcepts = conceptsData as any[];
+  const pairsSet = new Set<string>();
+  const paths: any[] = [];
+
+  allConcepts.forEach(concept => {
+    (concept.related_concepts || []).forEach((relSlug: string) => {
+      const related = allConcepts.find(c => c.slug === relSlug);
+      if (!related) return;
+      const [slugA, slugB] = [concept.slug, relSlug].sort();
+      const key = `${slugA}-vs-${slugB}`;
+      if (!pairsSet.has(key)) {
+        pairsSet.add(key);
+        const [ca, cb] = slugA === concept.slug ? [concept, related] : [related, concept];
+        paths.push({
+          params: { slug: key },
+          props: { conceptA: ca, conceptB: cb, pairSlug: key },
+        });
+      }
+    });
+  });
+
+  return paths;
+}
+
+const { conceptA, conceptB, pairSlug } = Astro.props as {
+  conceptA: any;
+  conceptB: any;
+  pairSlug: string;
+};
+
+const hubTitles: Record<string, string> = {
+  'what-is-asi': 'What Is ASI?',
+  'asi-vs-agi-vs-ani': 'ASI vs AGI vs ANI',
+  'asi-safety-alignment': 'ASI Safety & Alignment',
+  'asi-timeline': 'When Will ASI Arrive?',
+  'companies-building-asi': 'Who Is Building ASI?',
+};
+
+const difficultyOrder: Record<string, number> = { beginner: 1, intermediate: 2, advanced: 3 };
+
+const faqItems = [
+  {
+    q: `What is the main difference between ${conceptA.term} and ${conceptB.term}?`,
+    a: `${conceptA.term} refers to: ${conceptA.definition} ${conceptB.term}, in contrast, refers to: ${conceptB.definition}`,
+  },
+  {
+    q: `Are ${conceptA.term} and ${conceptB.term} related?`,
+    a: `Yes — both concepts appear in ${conceptA.related_concepts?.includes(conceptB.slug) ? 'each other\'s related concepts lists' : 'the broader ASI discourse'}. ${conceptA.term} operates at the ${conceptA.difficulty} level while ${conceptB.term} is considered ${conceptB.difficulty}.`,
+  },
+  {
+    q: `Which concept is more important for understanding ASI?`,
+    a: `Both are significant. ${conceptA.term} falls under the ${conceptA.category} domain, while ${conceptB.term} is categorized under ${conceptB.category}. Together they form complementary perspectives on the ASI challenge.`,
+  },
+];
+
+const schema = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Article',
+    headline: `${conceptA.term} vs ${conceptB.term}: What's the Difference?`,
+    description: `A detailed comparison of ${conceptA.term} and ${conceptB.term} — definitions, differences, and their roles in the ASI landscape.`,
+    url: `https://asi.contact/compare/${pairSlug}/`,
+    author: { '@type': 'Organization', name: 'ASI.contact' },
+    publisher: { '@type': 'Organization', name: 'ASI.contact', url: 'https://asi.contact' },
+  },
+];
+---
+
+<Layout
+  title={`${conceptA.term} vs ${conceptB.term} — ASI Concept Comparison | ASI.contact`}
+  description={`Compare ${conceptA.term} and ${conceptB.term}: definitions, differences, and their roles in the path to Artificial Superintelligence.`}
+  schema={schema}
+>
+  <div class="container" style="padding-top: 3rem; padding-bottom: 5rem;">
+    <Breadcrumb items={[
+      { label: 'Compare', href: '/compare/' },
+      { label: `${conceptA.term} vs ${conceptB.term}` },
+    ]} />
+
+    <!-- Hub backlinks -->
+    <div style="display: flex; gap: 1rem; flex-wrap: wrap; margin-bottom: 1.5rem;">
+      <HubLink hub={conceptA.hub} />
+      {conceptA.hub !== conceptB.hub && <HubLink hub={conceptB.hub} />}
+    </div>
+
+    <h1 style="font-size: 2.25rem; font-weight: 800; color: #fff; margin-bottom: 0.75rem; letter-spacing: -0.02em;">
+      {conceptA.term} vs {conceptB.term}:<br />
+      <span style="font-size: 1.5rem; color: #888; font-weight: 400;">What's the Difference?</span>
+    </h1>
+
+    <p style="font-size: 1.05rem; color: #888; max-width: 680px; margin-bottom: 3rem;">
+      Both <strong style="color: #e8e8e8;">{conceptA.term}</strong> and <strong style="color: #e8e8e8;">{conceptB.term}</strong> are central concepts in the ASI discourse — yet they operate differently and address distinct aspects of the path to superintelligence. This comparison breaks down the key distinctions.
+    </p>
+
+    <!-- Comparison table -->
+    <div style="background: #0f0f0f; border: 1px solid #1e1e1e; border-radius: 10px; overflow: hidden; margin-bottom: 3rem;">
+      <table style="width: 100%; border-collapse: collapse;">
+        <thead>
+          <tr style="background: #111;">
+            <th style="padding: 1rem; text-align: left; font-size: 0.75rem; color: #666; text-transform: uppercase; letter-spacing: 0.1em; border-bottom: 1px solid #1e1e1e; width: 20%;">Aspect</th>
+            <th style="padding: 1rem; text-align: left; font-size: 0.9rem; font-weight: 700; color: #4a4aff; border-bottom: 1px solid #1e1e1e; width: 40%;">{conceptA.term}</th>
+            <th style="padding: 1rem; text-align: left; font-size: 0.9rem; font-weight: 700; color: #6a6aff; border-bottom: 1px solid #1e1e1e; width: 40%;">{conceptB.term}</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr style="border-bottom: 1px solid #1a1a1a;">
+            <td style="padding: 0.85rem 1rem; font-size: 0.8rem; color: #666; font-weight: 500;">Category</td>
+            <td style="padding: 0.85rem 1rem; font-size: 0.9rem; color: #ccc;">{conceptA.category}</td>
+            <td style="padding: 0.85rem 1rem; font-size: 0.9rem; color: #ccc;">{conceptB.category}</td>
+          </tr>
+          <tr style="border-bottom: 1px solid #1a1a1a;">
+            <td style="padding: 0.85rem 1rem; font-size: 0.8rem; color: #666; font-weight: 500;">Difficulty</td>
+            <td style="padding: 0.85rem 1rem; font-size: 0.9rem; color: #ccc; text-transform: capitalize;">{conceptA.difficulty}</td>
+            <td style="padding: 0.85rem 1rem; font-size: 0.9rem; color: #ccc; text-transform: capitalize;">{conceptB.difficulty}</td>
+          </tr>
+          <tr style="border-bottom: 1px solid #1a1a1a;">
+            <td style="padding: 0.85rem 1rem; font-size: 0.8rem; color: #666; font-weight: 500;">Definition</td>
+            <td style="padding: 0.85rem 1rem; font-size: 0.9rem; color: #ccc; line-height: 1.6;">{conceptA.definition}</td>
+            <td style="padding: 0.85rem 1rem; font-size: 0.9rem; color: #ccc; line-height: 1.6;">{conceptB.definition}</td>
+          </tr>
+          <tr style="border-bottom: 1px solid #1a1a1a;">
+            <td style="padding: 0.85rem 1rem; font-size: 0.8rem; color: #666; font-weight: 500;">Hub Guide</td>
+            <td style="padding: 0.85rem 1rem; font-size: 0.9rem;">
+              <a href={`/guide/${conceptA.hub}/`} style="color: #4a4aff;">{hubTitles[conceptA.hub]}</a>
+            </td>
+            <td style="padding: 0.85rem 1rem; font-size: 0.9rem;">
+              <a href={`/guide/${conceptB.hub}/`} style="color: #4a4aff;">{hubTitles[conceptB.hub]}</a>
+            </td>
+          </tr>
+          <tr>
+            <td style="padding: 0.85rem 1rem; font-size: 0.8rem; color: #666; font-weight: 500;">Key Researchers</td>
+            <td style="padding: 0.85rem 1rem; font-size: 0.85rem; color: #aaa;">{(conceptA.key_researchers || []).slice(0, 2).join(', ')}</td>
+            <td style="padding: 0.85rem 1rem; font-size: 0.85rem; color: #aaa;">{(conceptB.key_researchers || []).slice(0, 2).join(', ')}</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Concept summaries -->
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; margin-bottom: 3rem;">
+      <div style="background: #0f0f1a; border: 1px solid #1e1e2e; border-radius: 8px; padding: 1.5rem;">
+        <h2 style="font-size: 1.15rem; font-weight: 700; color: #4a4aff; margin-bottom: 1rem;">{conceptA.term}</h2>
+        <p style="font-size: 0.9rem; color: #aaa; line-height: 1.7; margin-bottom: 1rem;">{conceptA.long_description?.slice(0, 400)}…</p>
+        <a href={`/concepts/${conceptA.slug}/`} style="font-size: 0.85rem; color: #4a4aff;">Read full entry →</a>
+      </div>
+      <div style="background: #0f0f1a; border: 1px solid #1e1e2e; border-radius: 8px; padding: 1.5rem;">
+        <h2 style="font-size: 1.15rem; font-weight: 700; color: #6a6aff; margin-bottom: 1rem;">{conceptB.term}</h2>
+        <p style="font-size: 0.9rem; color: #aaa; line-height: 1.7; margin-bottom: 1rem;">{conceptB.long_description?.slice(0, 400)}…</p>
+        <a href={`/concepts/${conceptB.slug}/`} style="font-size: 0.85rem; color: #4a4aff;">Read full entry →</a>
+      </div>
+    </div>
+
+    <FAQ items={faqItems} />
+
+    <!-- Back links -->
+    <div style="margin-top: 3rem; display: flex; gap: 1rem; flex-wrap: wrap;">
+      <a href={`/concepts/${conceptA.slug}/`} style="color: #4a4aff; font-size: 0.9rem;">← {conceptA.term}</a>
+      <a href={`/concepts/${conceptB.slug}/`} style="color: #4a4aff; font-size: 0.9rem;">← {conceptB.term}</a>
+      <a href="/compare/" style="color: #666; font-size: 0.9rem;">All Comparisons →</a>
+    </div>
+  </div>
+</Layout>

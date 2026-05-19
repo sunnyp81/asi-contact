@@ -1,0 +1,151 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import Breadcrumb from '../../components/Breadcrumb.astro';
+import FAQ from '../../components/FAQ.astro';
+import HubLink from '../../components/HubLink.astro';
+import CategoryBadge from '../../components/CategoryBadge.astro';
+import DifficultyBadge from '../../components/DifficultyBadge.astro';
+import RelatedLinks from '../../components/RelatedLinks.astro';
+import conceptsData from '../../data/concepts.json';
+import companiesData from '../../data/companies.json';
+
+export function getStaticPaths() {
+  return (conceptsData as any[]).map(concept => ({
+    params: { slug: concept.slug },
+    props: { concept },
+  }));
+}
+
+const { concept } = Astro.props as { concept: any };
+const allConcepts = conceptsData as any[];
+const allCompanies = companiesData as any[];
+
+const relatedConcepts = (concept.related_concepts || [])
+  .map((slug: string) => allConcepts.find(c => c.slug === slug))
+  .filter(Boolean);
+
+const keyCompanies = (concept.key_companies || [])
+  .map((slug: string) => allCompanies.find(c => c.slug === slug))
+  .filter(Boolean);
+
+// Generate comparison links
+const compareLinks = relatedConcepts.slice(0, 4).map((rc: any) => {
+  const [a, b] = [concept.slug, rc.slug].sort();
+  return { href: `/compare/${a}-vs-${b}/`, label: `${concept.term} vs ${rc.term}` };
+});
+
+const hubTitles: Record<string, string> = {
+  'what-is-asi': 'What Is ASI?',
+  'asi-vs-agi-vs-ani': 'ASI vs AGI vs ANI',
+  'asi-safety-alignment': 'ASI Safety & Alignment',
+  'asi-timeline': 'When Will ASI Arrive?',
+  'companies-building-asi': 'Who Is Building ASI?',
+};
+
+const schema = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Article',
+    headline: concept.term,
+    description: concept.definition,
+    articleBody: concept.long_description,
+    url: `https://asi.contact/concepts/${concept.slug}/`,
+    author: { '@type': 'Organization', name: 'ASI.contact' },
+    publisher: { '@type': 'Organization', name: 'ASI.contact', url: 'https://asi.contact' },
+  },
+];
+---
+
+<Layout
+  title={`${concept.term} — ASI Concept Explained | ASI.contact`}
+  description={concept.definition}
+  schema={schema}
+>
+  <div class="container" style="padding-top: 3rem; padding-bottom: 5rem;">
+    <Breadcrumb items={[
+      { label: 'Concepts', href: '/concepts/' },
+      { label: concept.term },
+    ]} />
+
+    <HubLink hub={concept.hub} />
+
+    <div style="display: grid; grid-template-columns: 1fr 260px; gap: 3rem; align-items: start;">
+      <!-- Main content -->
+      <div>
+        <div style="margin-bottom: 2rem;">
+          <div style="display: flex; align-items: center; gap: 0.6rem; flex-wrap: wrap; margin-bottom: 0.75rem;">
+            <CategoryBadge category={concept.category} />
+            <DifficultyBadge difficulty={concept.difficulty} />
+          </div>
+          <h1 style="font-size: 2.5rem; font-weight: 800; color: #fff; margin: 0 0 1.5rem; letter-spacing: -0.02em;">{concept.term}</h1>
+
+          <!-- Definition callout -->
+          <div style="background: #0d0d1f; border-left: 3px solid #4a4aff; border-radius: 0 6px 6px 0; padding: 1.25rem 1.5rem; margin-bottom: 2rem;">
+            <p style="font-size: 1rem; color: #c8c8e8; line-height: 1.7; margin: 0; font-style: italic;">{concept.definition}</p>
+          </div>
+        </div>
+
+        <!-- Long description -->
+        <div class="prose" style="margin-bottom: 2.5rem;">
+          <p style="color: #ccc; line-height: 1.8; font-size: 1rem; white-space: pre-wrap;">{concept.long_description}</p>
+        </div>
+
+        <!-- Comparison bar -->
+        {compareLinks.length > 0 && (
+          <div style="margin-bottom: 2.5rem; background: #0f0f0f; border: 1px solid #1e1e1e; border-radius: 8px; padding: 1.25rem;">
+            <h3 style="font-size: 0.8rem; font-weight: 600; color: #888; text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 0.75rem;">Compare</h3>
+            <div style="display: flex; flex-wrap: wrap; gap: 0.5rem;">
+              {compareLinks.map((link: any) => (
+                <a href={link.href} style="font-size: 0.85rem; color: #4a4aff; background: #0a0a1a; border: 1px solid #1a1a3a; padding: 0.3rem 0.7rem; border-radius: 4px; text-decoration: none;">
+                  {link.label} →
+                </a>
+              ))}
+            </div>
+          </div>
+        )}
+
+        <FAQ items={concept.faq} />
+      </div>
+
+      <!-- Sidebar -->
+      <aside style="position: sticky; top: 80px; display: flex; flex-direction: column; gap: 2rem;">
+        {relatedConcepts.length > 0 && (
+          <RelatedLinks
+            title="Related Concepts"
+            links={relatedConcepts.map((c: any) => ({
+              href: `/concepts/${c.slug}/`,
+              label: c.term,
+              sub: c.difficulty,
+            }))}
+          />
+        )}
+        {concept.key_researchers?.length > 0 && (
+          <div>
+            <h3 style="font-size: 0.8rem; font-weight: 600; color: #888; text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 0.75rem;">Key Researchers</h3>
+            <ul style="list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 0.4rem;">
+              {concept.key_researchers.map((r: string) => (
+                <li style="font-size: 0.9rem; color: #aaa;">{r}</li>
+              ))}
+            </ul>
+          </div>
+        )}
+        {keyCompanies.length > 0 && (
+          <RelatedLinks
+            title="Companies Working On This"
+            links={keyCompanies.map((c: any) => ({
+              href: `/companies/${c.slug}/`,
+              label: c.name,
+              sub: c.focus,
+            }))}
+          />
+        )}
+        <div>
+          <h3 style="font-size: 0.8rem; font-weight: 600; color: #888; text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 0.75rem;">Hub Guide</h3>
+          <a href={`/guide/${concept.hub}/`} style="display: block; background: #0f0f1a; border: 1px solid #1e1e2e; border-radius: 6px; padding: 0.9rem; text-decoration: none; color: #4a4aff; font-size: 0.9rem; font-weight: 500;">
+            {hubTitles[concept.hub]} →
+          </a>
+        </div>
+      </aside>
+    </div>
+  </div>
+</Layout>

@@ -1,0 +1,157 @@
+---
+import Layout from '../layouts/Layout.astro';
+import CompanyCard from '../components/CompanyCard.astro';
+import ConceptCard from '../components/ConceptCard.astro';
+import SearchBar from '../components/SearchBar.astro';
+import companiesData from '../data/companies.json';
+import conceptsData from '../data/concepts.json';
+
+const companies = companiesData as any[];
+const concepts = conceptsData as any[];
+
+const featuredCompanySlugs = ['openai', 'anthropic', 'deepmind', 'xai', 'nvidia-ai'];
+const featuredConceptSlugs = ['artificial-superintelligence', 'ai-alignment', 'intelligence-explosion', 'scaling-laws', 'existential-risk'];
+
+const featuredCompanies = featuredCompanySlugs
+  .map(slug => companies.find(c => c.slug === slug))
+  .filter(Boolean);
+
+const featuredConcepts = featuredConceptSlugs
+  .map(slug => concepts.find(c => c.slug === slug))
+  .filter(Boolean);
+
+const pillars = [
+  { slug: 'what-is-asi', title: 'What Is ASI?', desc: 'A complete introduction to Artificial Superintelligence — definitions, properties, and what sets it apart from current AI.' },
+  { slug: 'asi-vs-agi-vs-ani', title: 'ASI vs AGI vs ANI', desc: 'The three tiers of AI capability explained — from narrow tools to general intelligence to systems beyond human comprehension.' },
+  { slug: 'asi-safety-alignment', title: 'Safety & Alignment', desc: 'The existential challenge of ensuring superintelligent systems pursue goals that benefit humanity.' },
+  { slug: 'asi-timeline', title: 'ASI Timeline', desc: 'When might ASI arrive? Expert predictions, key milestones, and the factors that will determine the pace of development.' },
+  { slug: 'companies-building-asi', title: 'Who Is Building ASI?', desc: 'The labs, companies, and researchers racing to develop transformative AI — their approaches, resources, and trajectories.' },
+];
+
+const schema = {
+  '@context': 'https://schema.org',
+  '@type': 'WebSite',
+  name: 'ASI.contact',
+  url: 'https://asi.contact',
+  description: 'The definitive directory and knowledge base for Artificial Superintelligence research, companies, and concepts.',
+  potentialAction: {
+    '@type': 'SearchAction',
+    target: { '@type': 'EntryPoint', urlTemplate: 'https://asi.contact/companies/?q={search_term_string}' },
+    'query-input': 'required name=search_term_string',
+  },
+};
+---
+
+<Layout
+  title="ASI.contact — Artificial Superintelligence Directory & Knowledge Base"
+  description="The definitive directory of ASI companies, research labs, and key concepts. Track the organizations and ideas shaping the path to Artificial Superintelligence."
+  schema={schema}
+>
+  <!-- Hero -->
+  <section style="padding: 5rem 0 4rem; text-align: center; background: radial-gradient(ellipse at 50% 0%, #0d0d2a 0%, #0a0a0a 70%);">
+    <div class="container">
+      <div style="display: inline-flex; align-items: center; gap: 0.5rem; background: #0f0f1a; border: 1px solid #2a2a4a; border-radius: 20px; padding: 0.3rem 0.9rem; margin-bottom: 1.5rem;">
+        <span style="width: 6px; height: 6px; background: #4a4aff; border-radius: 50%; display: inline-block;"></span>
+        <span style="font-size: 0.8rem; color: #888;">Tracking the superintelligence landscape</span>
+      </div>
+      <h1 style="font-size: clamp(2.5rem, 6vw, 4rem); font-weight: 800; color: #fff; line-height: 1.1; margin-bottom: 1.25rem; letter-spacing: -0.03em;">
+        The ASI<br />
+        <span style="color: #4a4aff;">Knowledge Base</span>
+      </h1>
+      <p style="font-size: 1.2rem; color: #888; max-width: 560px; margin: 0 auto 2.5rem; line-height: 1.6;">
+        Companies, concepts, and research shaping the path to Artificial Superintelligence. 100+ entries, continuously updated.
+      </p>
+      <SearchBar placeholder="Search companies, concepts, topics…" targetSelector="[data-searchable]" />
+      <div style="margin-top: 1.5rem; display: flex; align-items: center; justify-content: center; gap: 2rem; flex-wrap: wrap;">
+        <a href="/companies/" style="color: #4a4aff; font-size: 0.9rem; font-weight: 500;">
+          {companies.length} Companies →
+        </a>
+        <a href="/concepts/" style="color: #4a4aff; font-size: 0.9rem; font-weight: 500;">
+          {concepts.length} Concepts →
+        </a>
+        <a href="/compare/" style="color: #4a4aff; font-size: 0.9rem; font-weight: 500;">
+          Comparisons →
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Pillar Guides -->
+  <section style="padding: 4rem 0 3rem;">
+    <div class="container">
+      <div style="display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 1.5rem;">
+        <h2 style="font-size: 1.4rem; font-weight: 700; color: #fff;">Essential Guides</h2>
+        <a href="/guide/what-is-asi/" style="font-size: 0.85rem; color: #4a4aff;">View all →</a>
+      </div>
+      <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 1rem;">
+        {pillars.map(p => (
+          <a
+            href={`/guide/${p.slug}/`}
+            style="display: block; background: #0f0f1a; border: 1px solid #1e1e2e; border-radius: 8px; padding: 1.25rem; text-decoration: none; transition: border-color 0.15s;"
+          >
+            <h3 style="font-size: 0.95rem; font-weight: 700; color: #fff; margin: 0 0 0.5rem;">{p.title}</h3>
+            <p style="font-size: 0.82rem; color: #666; margin: 0; line-height: 1.5;">{p.desc}</p>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- Featured Companies -->
+  <section style="padding: 3rem 0;">
+    <div class="container">
+      <div style="display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 1.5rem;">
+        <h2 style="font-size: 1.4rem; font-weight: 700; color: #fff;">Featured Companies</h2>
+        <a href="/companies/" style="font-size: 0.85rem; color: #4a4aff;">All {companies.length} companies →</a>
+      </div>
+      <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 1rem;">
+        {featuredCompanies.map(company => (
+          <div data-searchable>
+            <CompanyCard company={company} featured={true} />
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- Key Concepts -->
+  <section style="padding: 3rem 0;">
+    <div class="container">
+      <div style="display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 1.5rem;">
+        <h2 style="font-size: 1.4rem; font-weight: 700; color: #fff;">Key Concepts</h2>
+        <a href="/concepts/" style="font-size: 0.85rem; color: #4a4aff;">All {concepts.length} concepts →</a>
+      </div>
+      <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 1rem;">
+        {featuredConcepts.map(concept => (
+          <div data-searchable>
+            <ConceptCard concept={concept} />
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- Stats bar -->
+  <section style="padding: 3rem 0 5rem;">
+    <div class="container">
+      <div style="background: #0f0f1a; border: 1px solid #1e1e2e; border-radius: 12px; padding: 2rem; display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 1.5rem; text-align: center;">
+        <div>
+          <div style="font-size: 2rem; font-weight: 800; color: #4a4aff;">{companies.length}</div>
+          <div style="font-size: 0.85rem; color: #666; margin-top: 0.25rem;">Companies tracked</div>
+        </div>
+        <div>
+          <div style="font-size: 2rem; font-weight: 800; color: #4a4aff;">{concepts.length}</div>
+          <div style="font-size: 0.85rem; color: #666; margin-top: 0.25rem;">Concepts defined</div>
+        </div>
+        <div>
+          <div style="font-size: 2rem; font-weight: 800; color: #4a4aff;">5</div>
+          <div style="font-size: 0.85rem; color: #666; margin-top: 0.25rem;">Pillar guides</div>
+        </div>
+        <div>
+          <div style="font-size: 2rem; font-weight: 800; color: #4a4aff;">Free</div>
+          <div style="font-size: 0.85rem; color: #666; margin-top: 0.25rem;">Always free to access</div>
+        </div>
+      </div>
+    </div>
+  </section>
+</Layout>

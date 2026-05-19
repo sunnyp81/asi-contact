@@ -1,0 +1,46 @@
+---
+interface BreadcrumbItem {
+  label: string;
+  href?: string;
+}
+interface Props {
+  items: BreadcrumbItem[];
+}
+const { items } = Astro.props;
+
+const schema = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://asi.contact/' },
+    ...items.map((item, i) => ({
+      '@type': 'ListItem',
+      position: i + 2,
+      name: item.label,
+      ...(item.href ? { item: `https://asi.contact${item.href}` } : {}),
+    })),
+  ],
+};
+---
+
+<nav aria-label="Breadcrumb" style="margin-bottom: 1.5rem;">
+  <ol style="display: flex; align-items: center; gap: 0.5rem; list-style: none; padding: 0; margin: 0; font-size: 0.85rem; color: #666;">
+    <li>
+      <a href="/" style="color: #666; text-decoration: none;">Home</a>
+    </li>
+    {items.map((item, i) => (
+      <>
+        <li aria-hidden="true" style="color: #444;">›</li>
+        <li>
+          {item.href && i < items.length - 1 ? (
+            <a href={item.href} style="color: #666; text-decoration: none;">{item.label}</a>
+          ) : (
+            <span style="color: #e8e8e8;">{item.label}</span>
+          )}
+        </li>
+      </>
+    ))}
+  </ol>
+</nav>
+
+<script type="application/ld+json" set:html={JSON.stringify(schema)} />

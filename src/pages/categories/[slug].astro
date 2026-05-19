@@ -1,0 +1,69 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import Breadcrumb from '../../components/Breadcrumb.astro';
+import CompanyCard from '../../components/CompanyCard.astro';
+import ConceptCard from '../../components/ConceptCard.astro';
+import categoriesData from '../../data/categories.json';
+import companiesData from '../../data/companies.json';
+import conceptsData from '../../data/concepts.json';
+
+export function getStaticPaths() {
+  return (categoriesData as any[]).map(cat => ({
+    params: { slug: cat.slug },
+    props: { category: cat },
+  }));
+}
+
+const { category } = Astro.props as { category: any };
+const allCompanies = companiesData as any[];
+const allConcepts = conceptsData as any[];
+
+const companies = allCompanies.filter(c => c.categories?.includes(category.slug));
+const concepts = allConcepts.filter(c => c.category === category.slug);
+
+const schema = {
+  '@context': 'https://schema.org',
+  '@type': 'CollectionPage',
+  name: `${category.name} — ASI Category`,
+  description: category.description,
+  url: `https://asi.contact/categories/${category.slug}/`,
+};
+---
+
+<Layout
+  title={`${category.name} — ASI Companies & Concepts | ASI.contact`}
+  description={category.description}
+  schema={schema}
+>
+  <div class="container" style="padding-top: 3rem; padding-bottom: 5rem;">
+    <Breadcrumb items={[
+      { label: 'Categories' },
+      { label: category.name },
+    ]} />
+
+    <h1 style="font-size: 2.25rem; font-weight: 800; color: #fff; margin-bottom: 0.75rem; letter-spacing: -0.02em;">{category.name}</h1>
+    <p style="font-size: 1.05rem; color: #888; max-width: 680px; margin-bottom: 3rem;">{category.description}</p>
+
+    {companies.length > 0 && (
+      <section style="margin-bottom: 3.5rem;">
+        <h2 style="font-size: 1.3rem; font-weight: 700; color: #fff; margin-bottom: 1.25rem; padding-bottom: 0.75rem; border-bottom: 1px solid #1a1a1a;">
+          Companies ({companies.length})
+        </h2>
+        <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 1rem;">
+          {companies.map(company => <CompanyCard company={company} />)}
+        </div>
+      </section>
+    )}
+
+    {concepts.length > 0 && (
+      <section>
+        <h2 style="font-size: 1.3rem; font-weight: 700; color: #fff; margin-bottom: 1.25rem; padding-bottom: 0.75rem; border-bottom: 1px solid #1a1a1a;">
+          Concepts ({concepts.length})
+        </h2>
+        <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 1rem;">
+          {concepts.map(concept => <ConceptCard concept={concept} />)}
+        </div>
+      </section>
+    )}
+  </div>
+</Layout>

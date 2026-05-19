@@ -1,0 +1,198 @@
+---
+import { getCollection } from 'astro:content';
+import Layout from '../../layouts/Layout.astro';
+import Breadcrumb from '../../components/Breadcrumb.astro';
+import FAQ from '../../components/FAQ.astro';
+import companiesData from '../../data/companies.json';
+import conceptsData from '../../data/concepts.json';
+
+const allCompanies = companiesData as any[];
+const allConcepts = conceptsData as any[];
+
+export async function getStaticPaths() {
+  const entries = await getCollection('pillars');
+  return entries.map(entry => ({
+    params: { slug: entry.slug },
+    props: { entry },
+  }));
+}
+
+const { entry } = Astro.props;
+const { Content } = await entry.render();
+const { frontmatter: fm } = entry as any;
+const fm2 = entry.data;
+const slug = entry.slug;
+
+const spokeCompanies = allCompanies.filter(c => c.hub === slug);
+const spokeConcepts = allConcepts.filter(c => c.hub === slug);
+
+const faqItems = fm2.faq || [];
+
+const hubTitles: Record<string, string> = {
+  'what-is-asi': 'What Is ASI?',
+  'asi-vs-agi-vs-ani': 'ASI vs AGI vs ANI',
+  'asi-safety-alignment': 'ASI Safety & Alignment',
+  'asi-timeline': 'When Will ASI Arrive?',
+  'companies-building-asi': 'Who Is Building ASI?',
+};
+
+const schema = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Article',
+    headline: fm2.title,
+    description: fm2.description,
+    url: `https://asi.contact/guide/${slug}/`,
+    author: { '@type': 'Organization', name: 'ASI.contact' },
+    publisher: { '@type': 'Organization', name: 'ASI.contact', url: 'https://asi.contact' },
+    wordCount: fm2.wordCount || 1500,
+    dateModified: fm2.date || '2026-05-19',
+  },
+];
+---
+
+<Layout
+  title={`${fm2.title} | ASI.contact Guide`}
+  description={fm2.description}
+  schema={schema}
+>
+  <div class="container" style="padding-top: 3rem; padding-bottom: 5rem;">
+    <Breadcrumb items={[
+      { label: 'Guides', href: '/guide/what-is-asi/' },
+      { label: fm2.title },
+    ]} />
+
+    <div style="display: grid; grid-template-columns: 1fr 260px; gap: 3rem; align-items: start;">
+      <!-- Main content -->
+      <div>
+        <div style="margin-bottom: 2rem;">
+          <div style="display: inline-flex; align-items: center; gap: 0.5rem; background: #0f0f1a; border: 1px solid #1e1e2e; padding: 0.25rem 0.75rem; border-radius: 4px; margin-bottom: 0.75rem; font-size: 0.75rem; color: #4a4aff; font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em;">
+            Pillar Guide
+          </div>
+          <h1 style="font-size: 2.5rem; font-weight: 800; color: #fff; margin-bottom: 0.75rem; letter-spacing: -0.02em; line-height: 1.2;">
+            {fm2.title}
+          </h1>
+          <p style="font-size: 1.1rem; color: #888; line-height: 1.6;">{fm2.description}</p>
+        </div>
+
+        <article class="prose" style="margin-bottom: 3rem; max-width: none;">
+          <Content />
+        </article>
+
+        <!-- Spoke listing for this hub -->
+        {spokeConcepts.length > 0 && (
+          <section style="margin-bottom: 3rem; background: #0f0f0f; border: 1px solid #1e1e1e; border-radius: 10px; padding: 1.5rem;">
+            <h2 style="font-size: 1.2rem; font-weight: 700; color: #fff; margin-bottom: 1.25rem;">
+              Related Concepts ({spokeConcepts.length})
+            </h2>
+            <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 0.75rem;">
+              {spokeConcepts.map(c => (
+                <a href={`/concepts/${c.slug}/`} style="display: block; background: #111; border: 1px solid #1a1a1a; border-radius: 6px; padding: 0.75rem; text-decoration: none;">
+                  <div style="font-size: 0.9rem; font-weight: 600; color: #e8e8e8; margin-bottom: 0.25rem;">{c.term}</div>
+                  <div style="font-size: 0.75rem; color: #555; text-transform: capitalize;">{c.difficulty} · {c.category}</div>
+                </a>
+              ))}
+            </div>
+          </section>
+        )}
+
+        {spokeCompanies.length > 0 && (
+          <section style="margin-bottom: 3rem; background: #0f0f0f; border: 1px solid #1e1e1e; border-radius: 10px; padding: 1.5rem;">
+            <h2 style="font-size: 1.2rem; font-weight: 700; color: #fff; margin-bottom: 1.25rem;">
+              Related Companies ({spokeCompanies.length})
+            </h2>
+            <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 0.75rem;">
+              {spokeCompanies.map(c => (
+                <a href={`/companies/${c.slug}/`} style="display: block; background: #111; border: 1px solid #1a1a1a; border-radius: 6px; padding: 0.75rem; text-decoration: none;">
+                  <div style="font-size: 0.9rem; font-weight: 600; color: #e8e8e8; margin-bottom: 0.25rem;">{c.name}</div>
+                  <div style="font-size: 0.75rem; color: #555;">{c.hq}</div>
+                </a>
+              ))}
+            </div>
+          </section>
+        )}
+
+        {faqItems.length > 0 && <FAQ items={faqItems} />}
+      </div>
+
+      <!-- Sidebar: all 5 pillar guides -->
+      <aside style="position: sticky; top: 80px;">
+        <div>
+          <h3 style="font-size: 0.8rem; font-weight: 600; color: #888; text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 0.75rem;">All Guides</h3>
+          <ul style="list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 0.35rem;">
+            {[
+              { slug: 'what-is-asi', title: 'What Is ASI?' },
+              { slug: 'asi-vs-agi-vs-ani', title: 'ASI vs AGI vs ANI' },
+              { slug: 'asi-safety-alignment', title: 'Safety & Alignment' },
+              { slug: 'asi-timeline', title: 'ASI Timeline' },
+              { slug: 'companies-building-asi', title: 'Who Is Building ASI?' },
+            ].map(g => (
+              <li>
+                <a
+                  href={`/guide/${g.slug}/`}
+                  style={`display: block; padding: 0.6rem 0.75rem; border-radius: 6px; font-size: 0.9rem; text-decoration: none; color: ${g.slug === slug ? '#4a4aff' : '#888'}; background: ${g.slug === slug ? '#0f0f1a' : 'transparent'}; border: 1px solid ${g.slug === slug ? '#1e1e2e' : 'transparent'};`}
+                >
+                  {g.title}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </aside>
+    </div>
+  </div>
+</Layout>
+
+<style is:global>
+  article.prose h2 {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: #ffffff;
+    margin-top: 2rem;
+    margin-bottom: 0.75rem;
+    padding-bottom: 0.5rem;
+    border-bottom: 1px solid #1a1a1a;
+  }
+  article.prose h3 {
+    font-size: 1.15rem;
+    font-weight: 600;
+    color: #e8e8e8;
+    margin-top: 1.5rem;
+    margin-bottom: 0.5rem;
+  }
+  article.prose p {
+    color: #ccc;
+    line-height: 1.8;
+    margin-bottom: 1rem;
+    font-size: 1rem;
+  }
+  article.prose strong {
+    color: #ffffff;
+  }
+  article.prose a {
+    color: #4a4aff;
+    text-decoration: underline;
+    text-decoration-color: #2a2a7a;
+  }
+  article.prose a:hover {
+    color: #6a6aff;
+  }
+  article.prose ul, article.prose ol {
+    margin: 1rem 0;
+    padding-left: 1.5rem;
+    color: #ccc;
+  }
+  article.prose li {
+    margin-bottom: 0.4rem;
+    line-height: 1.7;
+  }
+  article.prose blockquote {
+    border-left: 3px solid #4a4aff;
+    margin: 1.5rem 0;
+    padding: 0.75rem 1.25rem;
+    background: #0d0d1f;
+    border-radius: 0 6px 6px 0;
+    color: #aaa;
+    font-style: italic;
+  }
+</style>

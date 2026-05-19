@@ -1,0 +1,20 @@
+---
+interface Props {
+  difficulty: string;
+}
+const { difficulty } = Astro.props;
+
+const styles: Record<string, { bg: string; text: string }> = {
+  beginner: { bg: '#0f2a0f', text: '#4ade80' },
+  intermediate: { bg: '#2a1f0f', text: '#fbbf24' },
+  advanced: { bg: '#2a0f0f', text: '#f87171' },
+};
+
+const s = styles[difficulty] || { bg: '#1a1a1a', text: '#888' };
+---
+
+<span
+  style={`display: inline-block; background: ${s.bg}; color: ${s.text}; font-size: 0.7rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; padding: 0.2rem 0.6rem; border-radius: 3px;`}
+>
+  {difficulty}
+</span>

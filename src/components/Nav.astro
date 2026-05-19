@@ -1,0 +1,32 @@
+---
+const navLinks = [
+  { href: '/companies/', label: 'Companies' },
+  { href: '/concepts/', label: 'Concepts' },
+  { href: '/guide/what-is-asi/', label: 'Guides' },
+  { href: '/compare/', label: 'Compare' },
+];
+
+const currentPath = Astro.url.pathname;
+---
+
+<header style="background: #0d0d0d; border-bottom: 1px solid #1a1a1a; position: sticky; top: 0; z-index: 50;">
+  <div class="container" style="display: flex; align-items: center; justify-content: space-between; height: 60px;">
+    <a href="/" style="font-size: 1.25rem; font-weight: 700; color: #ffffff; text-decoration: none; letter-spacing: -0.02em;">
+      <span style="color: #4a4aff;">ASI</span><span style="color: #888;">.contact</span>
+    </a>
+    <nav aria-label="Main navigation">
+      <ul style="display: flex; gap: 2rem; list-style: none; margin: 0; padding: 0;">
+        {navLinks.map(link => (
+          <li>
+            <a
+              href={link.href}
+              style={`font-size: 0.9rem; font-weight: 500; color: ${currentPath.startsWith(link.href) ? '#4a4aff' : '#888'}; text-decoration: none; transition: color 0.15s;`}
+            >
+              {link.label}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  </div>
+</header>

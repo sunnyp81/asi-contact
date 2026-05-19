@@ -1,0 +1,155 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import Breadcrumb from '../../components/Breadcrumb.astro';
+import FAQ from '../../components/FAQ.astro';
+import HubLink from '../../components/HubLink.astro';
+import CategoryBadge from '../../components/CategoryBadge.astro';
+import RelatedLinks from '../../components/RelatedLinks.astro';
+import companiesData from '../../data/companies.json';
+import conceptsData from '../../data/concepts.json';
+
+export function getStaticPaths() {
+  return (companiesData as any[]).map(company => ({
+    params: { slug: company.slug },
+    props: { company },
+  }));
+}
+
+const { company } = Astro.props as { company: any };
+const allCompanies = companiesData as any[];
+const allConcepts = conceptsData as any[];
+
+const relatedConcepts = (company.related_concepts || [])
+  .map((slug: string) => allConcepts.find(c => c.slug === slug))
+  .filter(Boolean);
+
+const relatedCompanies = (company.related_companies || [])
+  .map((slug: string) => allCompanies.find(c => c.slug === slug))
+  .filter(Boolean);
+
+const hubTitles: Record<string, string> = {
+  'what-is-asi': 'What Is ASI?',
+  'asi-vs-agi-vs-ani': 'ASI vs AGI vs ANI',
+  'asi-safety-alignment': 'ASI Safety & Alignment',
+  'asi-timeline': 'When Will ASI Arrive?',
+  'companies-building-asi': 'Who Is Building ASI?',
+};
+
+const schema = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Organization',
+    name: company.name,
+    url: company.url,
+    foundingDate: String(company.founded),
+    description: company.description,
+    knowsAbout: company.related_concepts || [],
+  },
+];
+---
+
+<Layout
+  title={`${company.name} — ASI Company Profile | ASI.contact`}
+  description={`${company.name}: ${company.focus}. Founded ${company.founded}, based in ${company.hq}. ${company.description.slice(0, 120)}…`}
+  schema={schema}
+>
+  <div class="container" style="padding-top: 3rem; padding-bottom: 5rem;">
+    <Breadcrumb items={[
+      { label: 'Companies', href: '/companies/' },
+      { label: company.name },
+    ]} />
+
+    <HubLink hub={company.hub} />
+
+    <div style="display: grid; grid-template-columns: 1fr 280px; gap: 3rem; align-items: start;">
+      <!-- Main content -->
+      <div>
+        <div style="margin-bottom: 2rem;">
+          <div style="display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap; margin-bottom: 0.75rem;">
+            {company.categories.map((cat: string) => <CategoryBadge category={cat} />)}
+          </div>
+          <h1 style="font-size: 2.5rem; font-weight: 800; color: #fff; margin: 0 0 0.5rem; letter-spacing: -0.02em;">{company.name}</h1>
+          <p style="font-size: 1.1rem; color: #888; margin: 0;">{company.focus}</p>
+        </div>
+
+        <!-- Metadata grid -->
+        <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 0.75rem; margin-bottom: 2.5rem; background: #0f0f0f; border: 1px solid #1e1e1e; border-radius: 8px; padding: 1.25rem;">
+          <div>
+            <div style="font-size: 0.72rem; color: #555; text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 0.25rem;">Founded</div>
+            <div style="font-size: 0.95rem; color: #e8e8e8; font-weight: 600;">{company.founded}</div>
+          </div>
+          <div>
+            <div style="font-size: 0.72rem; color: #555; text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 0.25rem;">Headquarters</div>
+            <div style="font-size: 0.95rem; color: #e8e8e8; font-weight: 600;">{company.hq}</div>
+          </div>
+          {company.funding && (
+            <div>
+              <div style="font-size: 0.72rem; color: #555; text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 0.25rem;">Funding</div>
+              <div style="font-size: 0.95rem; color: #e8e8e8; font-weight: 600;">{company.funding}</div>
+            </div>
+          )}
+          {company.team_size && (
+            <div>
+              <div style="font-size: 0.72rem; color: #555; text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 0.25rem;">Team Size</div>
+              <div style="font-size: 0.95rem; color: #e8e8e8; font-weight: 600;">{company.team_size}</div>
+            </div>
+          )}
+          <div style="grid-column: 1 / -1;">
+            <div style="font-size: 0.72rem; color: #555; text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 0.25rem;">ASI Approach</div>
+            <div style="font-size: 0.9rem; color: #e8e8e8;">{company.asi_approach}</div>
+          </div>
+        </div>
+
+        <!-- Description -->
+        <div class="prose" style="margin-bottom: 2.5rem;">
+          <h2 style="font-size: 1.4rem; font-weight: 700; color: #fff; margin-bottom: 1rem;">About {company.name}</h2>
+          <p style="color: #ccc; line-height: 1.8; font-size: 1rem;">{company.description}</p>
+        </div>
+
+        <!-- External link -->
+        <div style="margin-bottom: 2.5rem;">
+          <a
+            href={company.url}
+            target="_blank"
+            rel="noopener noreferrer"
+            style="display: inline-flex; align-items: center; gap: 0.5rem; background: #4a4aff; color: #fff; padding: 0.6rem 1.25rem; border-radius: 6px; font-size: 0.9rem; font-weight: 600; text-decoration: none;"
+          >
+            Visit {company.name} ↗
+          </a>
+        </div>
+
+        <FAQ items={company.faq} />
+      </div>
+
+      <!-- Sidebar -->
+      <aside style="position: sticky; top: 80px; display: flex; flex-direction: column; gap: 2rem;">
+        {relatedConcepts.length > 0 && (
+          <RelatedLinks
+            title="Related Concepts"
+            links={relatedConcepts.map((c: any) => ({
+              href: `/concepts/${c.slug}/`,
+              label: c.term,
+              sub: c.difficulty,
+            }))}
+          />
+        )}
+        {relatedCompanies.length > 0 && (
+          <RelatedLinks
+            title="Similar Companies"
+            links={relatedCompanies.map((c: any) => ({
+              href: `/companies/${c.slug}/`,
+              label: c.name,
+              sub: c.focus,
+            }))}
+          />
+        )}
+        <div>
+          <h3 style="font-size: 0.8rem; font-weight: 600; color: #888; text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 0.75rem;">Hub Guide</h3>
+          <a href={`/guide/${company.hub}/`} style="display: block; background: #0f0f1a; border: 1px solid #1e1e2e; border-radius: 6px; padding: 0.9rem; text-decoration: none; color: #4a4aff; font-size: 0.9rem; font-weight: 500;">
+            {hubTitles[company.hub]} →
+          </a>
+        </div>
+      </aside>
+    </div>
+  </div>
+</Layout>
