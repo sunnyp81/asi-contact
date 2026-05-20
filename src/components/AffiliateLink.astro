@@ -1,0 +1,60 @@
+---
+interface Props {
+  href: string;
+  label: string;
+  sub?: string;
+  rel?: string;
+}
+const {
+  href,
+  label,
+  sub,
+  rel = 'noopener noreferrer nofollow sponsored',
+} = Astro.props;
+---
+
+<a
+  href={href}
+  target="_blank"
+  rel={rel}
+  class="affiliate-link"
+>
+  <span class="affiliate-link__label">{label}</span>
+  {sub && <span class="affiliate-link__sub">{sub}</span>}
+  <span class="affiliate-link__badge">↗ Partner</span>
+</a>
+
+<style>
+  .affiliate-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    background: #0d0d1f;
+    border: 1px solid #1e1e3f;
+    border-radius: 6px;
+    padding: 0.5rem 0.875rem;
+    text-decoration: none;
+    transition: border-color 0.15s, background 0.15s;
+  }
+  .affiliate-link:hover {
+    border-color: #4a4aff;
+    background: #0f0f2a;
+  }
+  .affiliate-link__label {
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: #e8e8e8;
+  }
+  .affiliate-link__sub {
+    font-size: 0.75rem;
+    color: #666;
+  }
+  .affiliate-link__badge {
+    font-size: 0.65rem;
+    font-weight: 700;
+    color: #4a4aff;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    margin-left: auto;
+  }
+</style>

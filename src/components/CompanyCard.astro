@@ -12,21 +12,31 @@ interface Company {
 interface Props {
   company: Company;
   featured?: boolean;
+  sponsored?: boolean;
 }
-const { company, featured = false } = Astro.props;
+const { company, featured = false, sponsored = false } = Astro.props;
 
 const excerpt = company.description.slice(0, 160) + (company.description.length > 160 ? '…' : '');
+
+const bg = sponsored ? '#0f1a0f' : featured ? '#0f0f1a' : '#111';
+const border = sponsored ? '#1e3a1e' : featured ? '#2a2a4a' : '#1e1e1e';
 ---
 
 <a
   href={`/companies/${company.slug}/`}
-  style={`display: block; background: ${featured ? '#0f0f1a' : '#111'}; border: 1px solid ${featured ? '#2a2a4a' : '#1e1e1e'}; border-radius: 8px; padding: 1.25rem; text-decoration: none; transition: border-color 0.15s, background 0.15s;`}
+  class={sponsored ? 'company-card company-card--sponsored' : 'company-card'}
+  style={`background:${bg};border-color:${border};`}
 >
   <div style="display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem; margin-bottom: 0.5rem;">
     <h3 style="font-size: 1rem; font-weight: 700; color: #fff; margin: 0;">{company.name}</h3>
-    {featured && (
-      <span style="font-size: 0.65rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.1em; color: #4a4aff; background: #0a0a2a; padding: 0.2rem 0.5rem; border-radius: 3px; white-space: nowrap;">Featured</span>
-    )}
+    <div style="display:flex;gap:0.35rem;flex-shrink:0;">
+      {sponsored && (
+        <span class="badge badge--sponsored">Sponsored</span>
+      )}
+      {featured && !sponsored && (
+        <span class="badge badge--featured">Featured</span>
+      )}
+    </div>
   </div>
   <p style="font-size: 0.8rem; color: #666; margin: 0 0 0.75rem;">{company.focus} · {company.hq} · Est. {company.founded}</p>
   <p style="font-size: 0.875rem; color: #999; margin: 0; line-height: 1.5;">{excerpt}</p>
@@ -36,3 +46,40 @@ const excerpt = company.description.slice(0, 160) + (company.description.length 
     ))}
   </div>
 </a>
+
+<style>
+  .company-card {
+    display: block;
+    border: 1px solid #1e1e1e;
+    border-radius: 8px;
+    padding: 1.25rem;
+    text-decoration: none;
+    transition: border-color 0.15s, background 0.15s;
+  }
+  .company-card:hover {
+    border-color: #4a4aff;
+  }
+  .company-card--sponsored {
+    box-shadow: 0 0 0 1px #1e3a1e;
+  }
+  .company-card--sponsored:hover {
+    border-color: #2a8a2a;
+  }
+  .badge {
+    font-size: 0.65rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    padding: 0.2rem 0.5rem;
+    border-radius: 3px;
+    white-space: nowrap;
+  }
+  .badge--featured {
+    color: #4a4aff;
+    background: #0a0a2a;
+  }
+  .badge--sponsored {
+    color: #2a8a2a;
+    background: #0a1a0a;
+  }
+</style>

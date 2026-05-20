@@ -1,0 +1,68 @@
+---
+interface Props {
+  slot?: 'leaderboard' | 'rectangle' | 'skyscraper' | 'inline';
+  label?: string;
+}
+const { slot = 'rectangle', label = 'Advertisement' } = Astro.props;
+
+const dimensions: Record<string, { w: number; h: number }> = {
+  leaderboard: { w: 728, h: 90 },
+  rectangle:   { w: 300, h: 250 },
+  skyscraper:  { w: 160, h: 600 },
+  inline:      { w: 468, h: 60 },
+};
+
+const { w, h } = dimensions[slot];
+---
+
+<!-- AdSense placeholder — replace data-ad-client / data-ad-slot before going live -->
+<div
+  class="ad-slot"
+  data-ad-type={slot}
+  style={`width:${w}px;max-width:100%;height:${h}px;`}
+  aria-label={label}
+>
+  <div class="ad-slot__inner">
+    <span class="ad-slot__label">{label}</span>
+    <span class="ad-slot__dims">{w}&times;{h}</span>
+  </div>
+  <!--
+    Production AdSense snippet:
+    <ins class="adsbygoogle"
+         style="display:block"
+         data-ad-client="ca-pub-XXXXXXXXXXXXXXXX"
+         data-ad-slot="XXXXXXXXXX"
+         data-ad-format="auto"
+         data-full-width-responsive="true"></ins>
+    <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
+  -->
+</div>
+
+<style>
+  .ad-slot {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 1rem auto;
+    background: #0d0d0d;
+    border: 1px dashed #2a2a2a;
+    border-radius: 4px;
+  }
+  .ad-slot__inner {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.25rem;
+    color: #333;
+  }
+  .ad-slot__label {
+    font-size: 0.65rem;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    font-weight: 600;
+  }
+  .ad-slot__dims {
+    font-size: 0.7rem;
+    font-family: monospace;
+  }
+</style>

@@ -6,6 +6,7 @@ import HubLink from '../../components/HubLink.astro';
 import CategoryBadge from '../../components/CategoryBadge.astro';
 import DifficultyBadge from '../../components/DifficultyBadge.astro';
 import RelatedLinks from '../../components/RelatedLinks.astro';
+import AdSlot from '../../components/AdSlot.astro';
 import conceptsData from '../../data/concepts.json';
 import companiesData from '../../data/companies.json';
 
@@ -103,6 +104,8 @@ const schema = [
             </div>
           </div>
         )}
+
+        <AdSlot slot="rectangle" />
 
         <FAQ items={concept.faq} />
       </div>
