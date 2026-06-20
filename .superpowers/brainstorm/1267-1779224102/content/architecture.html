@@ -1,0 +1,85 @@
+<h2>asi.contact — Site Architecture</h2>
+<p class="subtitle">Astro 5 + Tailwind 4 → Cloudflare Pages via GitHub</p>
+
+<div class="section">
+  <h3>URL Structure</h3>
+  <div class="mockup">
+    <div class="mockup-header">Route Map</div>
+    <div class="mockup-body" style="font-family: monospace; font-size: 13px; line-height: 1.8;">
+      <div><strong>/</strong> — Homepage (what is ASI + featured companies + latest concepts)</div>
+      <div><strong>/companies/</strong> — Directory index (filterable grid)</div>
+      <div><strong>/companies/[slug]/</strong> — Company profile (programmatic from JSON)</div>
+      <div><strong>/concepts/</strong> — Encyclopedia index (A-Z or categorised)</div>
+      <div><strong>/concepts/[slug]/</strong> — Concept page (programmatic from JSON)</div>
+      <div><strong>/compare/[a]-vs-[b]/</strong> — Concept comparisons (programmatic pairs)</div>
+      <div><strong>/guide/[slug]/</strong> — Pillar pages (5 editorial, Markdown)</div>
+      <div><strong>/categories/[slug]/</strong> — Category pages (safety, research, hardware, etc.)</div>
+      <div style="margin-top: 8px; color: #888;">sitemap-index.xml, robots.txt, llms.txt, og images (Satori)</div>
+    </div>
+  </div>
+</div>
+
+<div class="section">
+  <h3>Data Layer</h3>
+  <div class="mockup">
+    <div class="mockup-header">src/data/</div>
+    <div class="mockup-body" style="font-family: monospace; font-size: 13px; line-height: 1.8;">
+      <div><strong>companies.json</strong> — name, slug, url, founded, hq, funding, team_size, focus, asi_approach, categories[], related_concepts[], description (unique 200-400 words)</div>
+      <div><strong>concepts.json</strong> — term, slug, definition, long_description (unique 300-600 words), category, related_concepts[], key_researchers[], key_companies[], difficulty (beginner/intermediate/advanced)</div>
+      <div><strong>comparisons.json</strong> — auto-generated pairs from related_concepts links</div>
+      <div><strong>categories.json</strong> — name, slug, description, icon</div>
+      <div><strong>pillars/</strong> — 5 Markdown files with frontmatter</div>
+    </div>
+  </div>
+</div>
+
+<div class="section">
+  <h3>Phase Plan</h3>
+  <table style="width:100%; border-collapse: collapse; font-size: 14px;">
+    <tr style="border-bottom: 1px solid #333;">
+      <th style="text-align:left; padding: 8px;">Phase</th>
+      <th style="text-align:left; padding: 8px;">Deliverable</th>
+      <th style="text-align:left; padding: 8px;">Pages</th>
+    </tr>
+    <tr style="border-bottom: 1px solid #222;">
+      <td style="padding: 8px;"><strong>1 — Foundation</strong></td>
+      <td style="padding: 8px;">Templates, seed data (50 companies, 80 concepts), homepage, indexes, sitemap, OG images, schema (Organization, Article, BreadcrumbList, FAQPage)</td>
+      <td style="padding: 8px;">~140</td>
+    </tr>
+    <tr style="border-bottom: 1px solid #222;">
+      <td style="padding: 8px;"><strong>2 — Comparisons + Pillars</strong></td>
+      <td style="padding: 8px;">30-40 comparison pages from concept pairs, 5 pillar guides (~1,500 words each), internal linking mesh</td>
+      <td style="padding: 8px;">~45</td>
+    </tr>
+    <tr style="border-bottom: 1px solid #222;">
+      <td style="padding: 8px;"><strong>3 — Scale + Submit</strong></td>
+      <td style="padding: 8px;">Expand to 100 companies + 150 concepts, category pages, IndexNow, GSC + Bing submit</td>
+      <td style="padding: 8px;">~250+ total</td>
+    </tr>
+    <tr>
+      <td style="padding: 8px;"><strong>4 — Monetise</strong></td>
+      <td style="padding: 8px;">AdSense application, sponsored listing slots (CSS only — no backend), affiliate links where applicable</td>
+      <td style="padding: 8px;">—</td>
+    </tr>
+  </table>
+</div>
+
+<div class="section">
+  <h3>Hermes Guardrail Agent</h3>
+  <div class="mockup">
+    <div class="mockup-header">hermes cron: asi-contact-auditor</div>
+    <div class="mockup-body" style="font-size: 13px; line-height: 1.8;">
+      <div><strong>Schedule:</strong> Daily 09:00</div>
+      <div><strong>What it does:</strong></div>
+      <ul style="margin: 4px 0; padding-left: 20px;">
+        <li>Pulls latest commit from sunnyp81/asi-contact</li>
+        <li>Counts pages by type (companies, concepts, comparisons, pillars)</li>
+        <li>Checks against phase targets — flags if behind or if scope is creeping (unexpected page types, files outside the template pattern)</li>
+        <li>Validates all JSON data (no empty descriptions, no duplicate slugs, no broken related_concepts links)</li>
+        <li>Checks schema markup is present on every page type</li>
+        <li>Reports to Telegram: progress vs phase targets, any issues found</li>
+      </ul>
+      <div><strong>Scope creep detection:</strong> Alerts if new route patterns appear that aren't in the spec, or if any page type exceeds the phase target by >20%</div>
+    </div>
+  </div>
+</div>
